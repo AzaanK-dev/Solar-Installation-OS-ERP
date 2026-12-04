@@ -1,14 +1,17 @@
 "use client";
 import { useState } from "react";
+import { Ruler, Target } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Customer, Lead, Survey } from "@/types";
-import { Field, FormModal, inputCls, leadLabel } from "@/components/layout/ui";
+import { FormModal, leadLabel } from "@/components/layout/ui";
+import { SelectField } from "@/components/ui/select-field";
+import { TextField } from "@/components/ui/text-field";
 
 export default function SurveyForm({ survey, leads, customers, onClose, onSaved }: {
-  survey: Survey | null; 
-  leads: Lead[]; 
-  customers: Customer[]; 
-  onClose: () => void; 
+  survey: Survey | null;
+  leads: Lead[];
+  customers: Customer[];
+  onClose: () => void;
   onSaved: () => void;
 }) {
 
@@ -28,15 +31,11 @@ export default function SurveyForm({ survey, leads, customers, onClose, onSaved 
 
       onSaved();
     }}>
-      <Field label="Lead">
-        <select className={inputCls} value={leadId} disabled={!!survey} onChange={(e) => setLeadId(e.target.value)}>
-          <option value="">Select lead…</option>
-          {leads.map((l) => <option key={l.id} value={l.id}>{leadLabel(l, customers)}</option>)}
-        </select>
-      </Field>
-      <Field label="Site area">
-        <input type="number" min="0" step="any" className={inputCls} value={area} onChange={(e) => setArea(e.target.value)} />
-      </Field>
+      <SelectField label="Lead" icon={Target} value={leadId} disabled={!!survey} className="disabled:opacity-60" onChange={(e) => setLeadId(e.target.value)}>
+        <option value="">Select lead…</option>
+        {leads.map((l) => <option key={l.id} value={l.id}>{leadLabel(l, customers)}</option>)}
+      </SelectField>
+      <TextField label="Site area (sq ft)" icon={Ruler} type="number" min="0" step="any" value={area} onChange={(e) => setArea(e.target.value)} />
     </FormModal>
   );
 }
