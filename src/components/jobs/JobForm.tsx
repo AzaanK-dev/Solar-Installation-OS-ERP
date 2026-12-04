@@ -1,21 +1,25 @@
 "use client";
+
 import { useState } from "react";
 import { api } from "@/lib/api";
 import type { Quotation } from "@/types";
 import { Field, FormModal, inputCls, money } from "@/components/layout/ui";
 
 export default function JobForm({ quotations, presetId, onClose, onSaved }: {
-  quotations: Quotation[]; presetId?: number; onClose: () => void; onSaved: () => void;
+  quotations: Quotation[];
+  presetId?: number;
+  onClose: () => void;
+  onSaved: () => void;
 }) {
   const [quotationId, setQuotationId] = useState(String(presetId ?? ""));
-  const status = "SCHEDULED"
-  const [scheduledDate, setDate] = useState("");
+  const [scheduledDate, setScheduledDate] = useState("");
+
   return (
     <FormModal title="New installation job" onClose={onClose} onSubmit={async () => {
       if (!quotationId) throw new Error("Select an accepted quotation.");
       if (!scheduledDate) throw new Error("Choose a scheduled date.");
-      
-      await api.jobs.create({ quotationId: Number(quotationId), status, scheduledDate });
+
+      await api.jobs.create({ quotationId: Number(quotationId), status: "SCHEDULED", scheduledDate });
       onSaved();
     }}>
       <Field label="Accepted quotation">
@@ -24,7 +28,9 @@ export default function JobForm({ quotations, presetId, onClose, onSaved }: {
           {quotations.map((q) => <option key={q.id} value={q.id}>Quotation #{q.id} — {money(q.totalPrice)}</option>)}
         </select>
       </Field>
-      <Field label="Scheduled date"><input type="date" className={inputCls} value={scheduledDate} onChange={(e) => setDate(e.target.value)} /></Field>
+      <Field label="Scheduled date">
+        <input type="date" className={inputCls} value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} />
+      </Field>
     </FormModal>
   );
 }

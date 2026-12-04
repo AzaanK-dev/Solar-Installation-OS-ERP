@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
         let subtotal: number = 0;
         let totalPrice: number = 0;
-        let quotationItems = []
+        const quotationItems = []
         for (const i of items) {
             const equipment = await prisma.equipment.findUnique({
                 where: { id: Number(i.equipmentId) }

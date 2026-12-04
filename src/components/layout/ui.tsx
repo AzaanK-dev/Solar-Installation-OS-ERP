@@ -12,10 +12,11 @@ export function useFetch<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try { setData(await fn()); } catch (e) { setError((e as Error).message); } finally { setLoading(false); }
+    // `deps` lets callers control when the fetch callback is refreshed.
+    // eslint-disable-next-line react-hooks/use-memo, react-hooks/exhaustive-deps
   }, deps);
   useEffect(() => { load(); }, [load]);
   return { data, error, loading, reload: load };

@@ -38,10 +38,9 @@ export default function QuotationDetail({ id }: { id: number }) {
   return (
     <One {...q} onRetry={q.reload}>
       {(qt: Quotation) => {
-        console.log(qt)
         const items = qt.quotationItem ?? [];
         const lead = (leads.data ?? []).find((l) => l.id === qt.leadId);
-        const locked = qt.status === "CONVERTED";
+        const locked = qt.status === "ACCEPTED";
         const status = qt.status;
         return (
           <>

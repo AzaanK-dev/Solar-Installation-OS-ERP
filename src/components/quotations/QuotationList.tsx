@@ -23,7 +23,7 @@ export default function QuotationList() {
             ["Lead", (q) => { const l = ls.find((x) => x.id === q.leadId); return l ? leadLabel(l, cs) : `Lead #${q.leadId}`; }],
             ["Total", (q) => money(q.totalPrice)], ["Status", (q) => <Badge s={q.status} />], ["Created", (q) => fmtDate(q.createdAt)],
             ["", (q) => <RowActions href={`/quotations/${q.id}`}
-              onDelete={() => confirmRun(`Delete quotation #${q.id}?`, () => api.quotations.remove(q.id), reload)} />],
+              onDelete={() => confirmRun(`Delete quotation #${q.id}?`, () => api.quotations.delete(q.id), reload)} />],
           ]} />
         )}
       </Async>

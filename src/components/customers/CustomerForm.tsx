@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Mail, MapPin, Phone, User } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Customer } from "@/types";
-import { Field, FormModal, inputCls } from "@/components/layout/ui";
+import { FormModal } from "@/components/layout/ui";
+import { TextField } from "@/components/ui/text-field";
 
 type Props = {
   customer: Customer | null;
@@ -70,43 +72,39 @@ export default function CustomerForm({
       onClose={onClose}
       onSubmit={handleSubmit}
     >
-      <Field label="Name">
-        <input
-          className={inputCls}
-          value={form.name}
-          onChange={handleChange("name")}
-          placeholder="Enter customer name"
-        />
-      </Field>
-
-      <Field label="Email">
-        <input
-          type="email"
-          className={inputCls}
-          value={form.email}
-          onChange={handleChange("email")}
-          placeholder="Enter email"
-        />
-      </Field>
-
-      <Field label="Contact">
-        <input
-          className={inputCls}
-          value={form.contact}
-          onChange={handleChange("contact")}
-          placeholder="Enter contact number"
-        />
-      </Field>
-
-      <Field label="Address">
-        <input
-          className={inputCls}
-          value={form.address}
-          onChange={handleChange("address")}
-          placeholder="Enter address"
-        />
-      </Field>
+      <TextField
+        label="Name"
+        icon={User}
+        autoComplete="name"
+        value={form.name}
+        onChange={handleChange("name")}
+        placeholder="Enter customer name"
+      />
+      <TextField
+        label="Email"
+        icon={Mail}
+        type="email"
+        autoComplete="email"
+        value={form.email}
+        onChange={handleChange("email")}
+        placeholder="Enter email"
+      />
+      <TextField
+        label="Contact"
+        icon={Phone}
+        inputMode="tel"
+        value={form.contact}
+        onChange={handleChange("contact")}
+        placeholder="Enter contact number"
+      />
+      <TextField
+        label="Address"
+        icon={MapPin}
+        autoComplete="street-address"
+        value={form.address}
+        onChange={handleChange("address")}
+        placeholder="Enter address"
+      />
     </FormModal>
   );
 }
-
