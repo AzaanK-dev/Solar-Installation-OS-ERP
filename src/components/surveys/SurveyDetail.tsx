@@ -1,122 +1,87 @@
 "use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { ClipboardList, Hourglass, Info, Plus, Ruler, Scan, Search, SearchX } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Pencil, Target, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
-import type { Survey } from "@/types";
-import { Async, confirmRun, leadLabel, useFetch } from "@/components/layout/ui";
+import { One, confirmRun, fmtDate, leadLabel, money, useFetch } from "@/components/layout/ui";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { SelectField } from "@/components/ui/select-field";
-import { TextField } from "@/components/ui/text-field";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { fadeUp, stagger } from "@/styles/theme";
-import SurveyCard from "./SurveyCard";
 import SurveyForm from "./SurveyForm";
 
-const PAGE = 9;
-
-const SORTS: Record<string, { label: string; compare: (a: Survey, b: Survey) => number }> = {
-  newest: { label: "Newest first", compare: (a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) },
-  oldest: { label: "Oldest first", compare: (a, b) => String(a.createdAt).localeCompare(String(b.createdAt)) },
-  largest: { label: "Largest area", compare: (a, b) => Number(b.area) - Number(a.area) },
-  smallest: { label: "Smallest area", compare: (a, b) => Number(a.area) - Number(b.area) },
-};
-
-export default function SurveyList() {
-  const { data, error, loading, reload } = useFetch(api.surveys.list);
+export default function SurveyDetail({ id }: { id: number }) {
+  const router = useRouter();
+  const s = useFetch(() => api.surveys.get(id), [id]);
   const leads = useFetch(api.leads.list);
   const customers = useFetch(api.customers.list);
+  const [edit, setEdit] = useState(false);
   const ls = leads.data ?? [], cs = customers.data ?? [];
-  const [edit, setEdit] = useState<Survey | "new" | null>(null);
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState("newest");
-  const [limit, setLimit] = useState(PAGE);
-
-  const label = (s: Survey) => {
-    const l = ls.find((x) => x.id === s.leadId);
-    return l ? leadLabel(l, cs) : `Lead #${s.leadId}`;
-  };
-
   return (
-    <>
-      <PageHeader
-        title="Site surveys"
-        description="Measured sites, ready to be quoted."
-        action={<Button onClick={() => setEdit("new")} disabled={!ls.length}><Plus className="size-4" aria-hidden />New survey</Button>}
-      />
-      {!leads.loading && !ls.length && (
-        <p className="mb-4 flex items-start gap-2 rounded-lg border bg-accent-soft px-4 py-3 text-sm">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          Add a lead before creating a survey.
-        </p>
-      )}
-      <Async loading={loading} error={error} data={data} onRetry={reload} empty="No site surveys yet. Create one from an existing lead.">
-        {(rows) => {
-          const totalArea = rows.reduce((sum, s) => sum + Number(s.area), 0);
-          const largest = Math.max(0, ...rows.map((s) => Number(s.area)));
-          const waiting = leads.data ? ls.filter((l) => !rows.some((s) => s.leadId === l.id)).length : "—";
-          const matches = rows
-            .filter((s) => `survey #${s.id} ${label(s)}`.toLowerCase().includes(query.trim().toLowerCase()))
-            .sort(SORTS[sort].compare);
-          const stats = [
-            { name: "Surveys", value: rows.length, icon: ClipboardList },
-            { name: "Total area (sq ft)", value: totalArea.toLocaleString(), icon: Ruler },
-            { name: "Average area (sq ft)", value: Math.round(totalArea / rows.length).toLocaleString(), icon: Scan },
-            { name: "Leads awaiting survey", value: waiting, icon: Hourglass },
-          ];
-          return (
-            <div className="space-y-4 md:space-y-6">
-              <motion.dl variants={stagger} initial="hidden" animate="show" className="grid gap-px overflow-hidden rounded-xl border bg-border shadow-card sm:grid-cols-2 xl:grid-cols-4">
-                {stats.map(({ name, value, icon: Icon }) => (
-                  <motion.div key={name} variants={fadeUp} className="flex items-center gap-4 bg-surface p-5">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft"><Icon className="size-5" aria-hidden /></span>
-                    <div className="flex flex-col-reverse">
-                      <dt className="text-sm text-fg-muted">{name}</dt>
-                      <dd className="text-2xl font-semibold tabular-nums tracking-tight">{value}</dd>
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.dl>
-
-              <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
-                <TextField label="Search" icon={Search} type="search" placeholder="Lead, customer or survey number…" value={query}
-                  onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
-                <SelectField label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
-                  {Object.entries(SORTS).map(([key, s]) => <option key={key} value={key}>{s.label}</option>)}
-                </SelectField>
-              </div>
-
-              {matches.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-12 text-sm text-fg-muted">
-                  <SearchX className="size-6 text-fg-subtle" aria-hidden />
-                  No surveys match your search.
+    <One {...s} onRetry={s.reload}>
+      {(sv) => {
+        const l = ls.find((x) => x.id === sv.leadId);
+        return (
+          <>
+            <PageHeader
+              title={`Survey #${sv.id}`}
+              crumbs={[{ label: "Site surveys", href: "/surveys" }]}
+              action={
+                <>
+                  <Button variant="secondary" onClick={() => setEdit(true)}><Pencil className="size-4" aria-hidden />Edit</Button>
+                  <Button variant="danger" onClick={() => confirmRun(`Delete survey #${id}?`, () => api.surveys.delete(id), () => router.push("/surveys"))}>
+                    <Trash2 className="size-4" aria-hidden />Delete
+                  </Button>
+                </>
+              }
+            />
+            <motion.div variants={stagger} initial="hidden" animate="show" className="grid items-stretch gap-4 lg:grid-cols-5 lg:gap-6">
+              <motion.section
+                variants={fadeUp}
+                className="flex min-h-72 flex-col items-center justify-center rounded-xl border bg-accent-soft bg-[linear-gradient(var(--color-surface)_1px,transparent_1px),linear-gradient(90deg,var(--color-surface)_1px,transparent_1px)] bg-size-[24px_24px] p-6 shadow-card lg:col-span-3"
+              >
+                <div className="w-full max-w-sm rounded-lg border-2 border-dashed border-primary bg-surface/80 px-4 py-10 text-center">
+                  <p className="text-sm text-fg-muted">Measured site area</p>
+                  <p className="mt-2 break-words text-3xl font-semibold tabular-nums tracking-tight">{Number(sv.area).toLocaleString()}</p>
+                  <p className="text-sm text-fg-muted">sq ft</p>
                 </div>
-              ) : (
-                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {matches.slice(0, limit).map((s, i) => (
-                    <li key={s.id} className="animate-fade-up" style={{ animationDelay: `${(i % PAGE) * 40}ms` }}>
-                      <SurveyCard
-                        survey={s}
-                        label={label(s)}
-                        largest={largest}
-                        onEdit={() => setEdit(s)}
-                        onDelete={() => confirmRun(`Delete survey #${s.id}?`, () => api.surveys.delete(s.id), reload)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
+              </motion.section>
 
-              {matches.length > limit && (
-                <div className="flex justify-center">
-                  <Button variant="secondary" onClick={() => setLimit(limit + PAGE)}>Show more ({matches.length - limit})</Button>
-                </div>
-              )}
-            </div>
-          );
-        }}
-      </Async>
-      {edit && <SurveyForm survey={edit === "new" ? null : edit} leads={ls} customers={cs} onClose={() => setEdit(null)} onSaved={reload} />}
-    </>
+              <motion.div variants={fadeUp} className="space-y-4 lg:col-span-2">
+                <Card
+                  title="Linked lead"
+                  action={<Link href={`/leads/${sv.leadId}`} className="inline-flex items-center gap-1 text-sm font-medium hover:underline">Open<ArrowUpRight className="size-4" aria-hidden /></Link>}
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft"><Target className="size-4" aria-hidden /></span>
+                    <p className="min-w-0 break-words font-medium">{l ? leadLabel(l, cs) : `Lead #${sv.leadId}`}</p>
+                  </div>
+                  {l && (
+                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t pt-4 text-sm">
+                      <div>
+                        <dt className="text-fg-muted">Estimated bill</dt>
+                        <dd className="mt-0.5 font-semibold tabular-nums">{money(l.estimatedBill)}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-fg-muted">Lead status</dt>
+                        <dd className="mt-1"><StatusBadge status={l.status} /></dd>
+                      </div>
+                    </dl>
+                  )}
+                </Card>
+                <Card>
+                  <p className="inline-flex items-center gap-2 text-sm text-fg-muted"><CalendarDays className="size-4" aria-hidden />Record created</p>
+                  <p className="mt-2 text-xl font-semibold">{fmtDate(sv.createdAt)}</p>
+                </Card>
+              </motion.div>
+            </motion.div>
+            {edit && <SurveyForm survey={sv} leads={ls} customers={cs} onClose={() => setEdit(false)} onSaved={s.reload} />}
+          </>
+        );
+      }}
+    </One>
   );
 }
