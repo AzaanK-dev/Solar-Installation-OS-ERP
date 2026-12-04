@@ -1,10 +1,10 @@
-export type LeadStatus = "NEW" | "SURVEYED" | "QUOTED" | "CONVERTED";
-export type QuotationStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "CONVERTED";
-export type JobStatus = "SCHEDULED" | "IN_PROGRESS" | "COMPLETED";
+export type LeadStatus = "NEW" | "SURVEYED" | "QUOTED" | "CONVERTED" | "CANCELLED";
+export type QuotationStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED";
+export type JobStatus = "PENDING" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
-export const LEAD_STATUSES: LeadStatus[] = ["NEW", "SURVEYED", "QUOTED", "CONVERTED"];
-export const QUOTATION_STATUSES: QuotationStatus[] = ["DRAFT", "SENT", "ACCEPTED", "REJECTED", "CONVERTED"];
-export const JOB_STATUSES: JobStatus[] = ["SCHEDULED", "IN_PROGRESS", "COMPLETED"];
+export const LEAD_STATUSES: LeadStatus[] = ["NEW", "SURVEYED", "QUOTED", "CONVERTED", "CANCELLED"];
+export const QUOTATION_STATUSES: QuotationStatus[] = ["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"];
+export const JOB_STATUSES: JobStatus[] = ["PENDING", "SCHEDULED", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
 export const EQUIPMENT_TYPES = ["Solar Panel", "Inverter", "Battery", "Mounting Equipment"];
 export const LOW_STOCK_THRESHOLD = 5; // UI highlight only
 

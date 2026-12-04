@@ -10,10 +10,10 @@ datasource db {
 
 enum LeadStatus{
   NEW
-  CONTACTED
-  QUALIFIED
-  WON
-  LOST
+  SURVEYED
+  QUOTED
+  CONVERTED
+  CANCELLED
 }
 enum QuotationStatus{
   DRAFT
