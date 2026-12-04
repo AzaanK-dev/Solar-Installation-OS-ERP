@@ -17,11 +17,8 @@ import type {
   DashboardResponse,
 } from "@/types";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? ""
-
-
 async function request<R>(path: string, method: string = "GET", body?: unknown): Promise<R> {
-  const response = await fetch(BASE + path, {
+  const response = await fetch(path, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,   // converts JS object into a JSON string.
